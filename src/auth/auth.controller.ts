@@ -6,6 +6,7 @@ import {
   ApiUnauthorizedResponse,
   ApiBearerAuth,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service.js';
 import { RegistroDto } from './dto/registro.dto.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -27,6 +28,9 @@ export class AuthController {
   }
 
   @Publico()
+  // Limite estricto: 5 intentos por minuto, para que probar claves a
+  // ciegas no sea practico.
+  @Throttle({ general: { ttl: 60_000, limit: 5 } })
   @Post('login')
   // 200 y no 201: iniciar sesion no crea nada.
   @HttpCode(HttpStatus.OK)
