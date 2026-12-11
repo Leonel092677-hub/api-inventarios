@@ -7,6 +7,9 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { Roles } from '../auth/decoradores/roles.decorator.js';
+import { RolUsuario } from '../generated/prisma/client.js';
 import {
   ApiConflictResponse,
   ApiNotFoundResponse,
@@ -20,12 +23,14 @@ import { QueryMovimientoDto } from './dto/query-movimiento.dto.js';
 // No hay PATCH ni DELETE: un movimiento es un hecho que ya ocurrio.
 // Si se registro mal, se corrige con otro movimiento, no borrando el
 // historial.
+@ApiBearerAuth()
 @ApiTags('Movimientos')
 @Controller('movimientos')
 export class MovimientosController {
   constructor(private readonly movimientosService: MovimientosService) {}
 
   @Post()
+  @Roles(RolUsuario.ADMIN, RolUsuario.BODEGUERO)
   @ApiOperation({ summary: 'Registra un movimiento y mueve el stock' })
   @ApiNotFoundResponse({ description: 'El producto no existe' })
   @ApiConflictResponse({ description: 'Stock insuficiente para la salida' })
