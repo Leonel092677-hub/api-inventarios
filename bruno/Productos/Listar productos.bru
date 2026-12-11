@@ -1,0 +1,21 @@
+meta {
+  name: Listar productos
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/productos?page=1&limit=10&search=rodamiento
+  body: none
+  auth: bearer
+}
+
+params:query {
+  page: 1
+  limit: 10
+  search: rodamiento
+}
+
+auth:bearer {
+  token: {{token}}
+}
