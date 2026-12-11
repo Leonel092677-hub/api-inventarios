@@ -15,7 +15,7 @@ services:
     autoDeploy: true
     envVars:
       - key: NODE_VERSION
-        value: 22.20.0
+        value: 24.24.0
       # Los valores reales se cargan en el panel de Render, nunca aqui.
       - key: DATABASE_URL
         sync: false
