@@ -46,7 +46,7 @@ Cuatro tablas, cada una con su migración propia en `prisma/migrations/`:
 | Tabla | Tipo | Qué guarda |
 |---|---|---|
 | `Categoria` | maestra | Agrupa productos. `nombre` único |
-| `Producto` | maestra | Lo que hay en bodega. `codigo` único, `precio` `Decimal(10,2)` |
+| `Producto` | maestra | Lo que hay en bodega. `codigo` único, `precio` `Decimal(10,2)`, `unidad` y `ubicacion` para la app móvil |
 | `Movimiento` | **transaccional** | Entradas y salidas. No se edita ni se borra |
 | `Usuario` | maestra | Cuentas con `passwordHash` y rol |
 
@@ -293,3 +293,4 @@ Una rama y un Pull Request por tarea:
 | `tarea-07-seguridad` | Cabeceras, CORS, throttling, RLS |
 | `tarea-08-config-pruebas` | Validación de entorno y 38 pruebas |
 | `tarea-09-deploy` | Render, CI, logs y colección Bruno |
+| `integracion-app-movil` | `unidad` y `ubicacion` en `Producto`, que la app necesita |

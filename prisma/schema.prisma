@@ -30,6 +30,10 @@ model Producto {
   precio      Decimal   @default(0) @db.Decimal(10, 2)
   stock       Int       @default(0)
   stockMinimo Int       @default(0)
+  // La app movil muestra la unidad junto al stock ("3 u", "2 kg") y la
+  // ubicacion en la ficha del producto.
+  unidad      String    @default("u")
+  ubicacion   String?
   activo      Boolean   @default(true)
   categoriaId Int
   categoria   Categoria @relation(fields: [categoriaId], references: [id])
