@@ -5,7 +5,7 @@ services:
     name: api-inventarios
     runtime: node
     plan: free
-    region: oregon
+    region: ohio
     # migrate deploy aplica las migraciones pendientes antes de compilar:
     # un merge a main deja la base al dia sin entrar a ejecutar nada a mano.
     buildCommand: npm ci && npx prisma migrate deploy && npm run build
