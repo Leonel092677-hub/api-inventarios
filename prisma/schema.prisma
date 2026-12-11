@@ -64,3 +64,22 @@ model Movimiento {
   @@index([productoId])
   @@index([tipo])
 }
+
+// Quien puede hacer que. El rol vive en la base, nunca lo elige el cliente.
+enum RolUsuario {
+  ADMIN
+  BODEGUERO
+}
+
+// La columna se llama passwordHash para que quede claro que ahi nunca
+// se guarda la clave en claro.
+model Usuario {
+  id           Int        @id @default(autoincrement())
+  email        String     @unique
+  nombre       String
+  passwordHash String
+  rol          RolUsuario @default(BODEGUERO)
+  activo       Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}

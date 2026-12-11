@@ -27,6 +27,8 @@ async function bootstrap() {
         'productos, movimientos de inventario transaccionales y acceso por roles.',
     )
     .setVersion('1.0')
+    // Añade el boton Authorize en /docs para pegar el token del login.
+    .addBearerAuth()
     .build();
 
   SwaggerModule.setup('docs', app, () =>
