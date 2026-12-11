@@ -73,7 +73,13 @@ export class MovimientosService {
 
       // Si esta creacion fallara, el cambio de stock tambien se desharia.
       return tx.movimiento.create({
-        data: { ...dto, stockResultante: producto.stock },
+        data: {
+          productoId: dto.productoId,
+          tipo: dto.tipo,
+          cantidad: dto.cantidad,
+          motivo: dto.motivo,
+          stockResultante: producto.stock,
+        },
         include: INCLUIR_PRODUCTO,
       });
     });
