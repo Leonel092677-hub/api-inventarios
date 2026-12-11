@@ -42,6 +42,18 @@ export class CreateProductoDto {
   @Min(0)
   precio: number;
 
+  @ApiPropertyOptional({ example: 'u', description: 'Unidad de medida' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(10)
+  unidad?: string;
+
+  @ApiPropertyOptional({ example: 'Bodega A, estante 3' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  ubicacion?: string;
+
   @ApiPropertyOptional({ example: 5, description: 'Cuando avisar que queda poco' })
   @IsOptional()
   @Type(() => Number)
