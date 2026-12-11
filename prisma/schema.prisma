@@ -33,9 +33,34 @@ model Producto {
   activo      Boolean   @default(true)
   categoriaId Int
   categoria   Categoria @relation(fields: [categoriaId], references: [id])
+  movimientos Movimiento[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
   // Las consultas filtran por categoria con frecuencia.
   @@index([categoriaId])
+}
+
+// Un movimiento es un hecho que ya ocurrio: entraron o salieron unidades.
+enum TipoMovimiento {
+  ENTRADA
+  SALIDA
+}
+
+// Transaccional: se crea y no se edita ni se borra. Al crearse cambia el
+// stock del producto, y las dos escrituras viajan en la misma transaccion.
+model Movimiento {
+  id         Int            @id @default(autoincrement())
+  productoId Int
+  producto   Producto       @relation(fields: [productoId], references: [id])
+  tipo       TipoMovimiento
+  cantidad   Int
+  motivo     String?
+  // Deja escrito el stock que quedo, para poder auditar sin recalcular.
+  stockResultante Int
+  fecha      DateTime       @default(now())
+  createdAt  DateTime       @default(now())
+
+  @@index([productoId])
+  @@index([tipo])
 }
