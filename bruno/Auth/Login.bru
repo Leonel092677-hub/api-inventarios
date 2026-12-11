@@ -1,0 +1,23 @@
+meta {
+  name: Login
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "admin@aitec.edu.ec",
+    "password": "clave-de-prueba-larga"
+  }
+}
+
+script:post-response {
+  // Guarda el token para que el resto de peticiones lo use solo.
+  bru.setEnvVar("token", res.body.accessToken);
+}

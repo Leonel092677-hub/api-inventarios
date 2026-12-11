@@ -1,0 +1,21 @@
+meta {
+  name: Actualizar producto
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/productos/{{productoId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "precio": 13.75
+  }
+}

@@ -2,6 +2,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import compression from 'compression';
 import { PrismaExceptionFilter } from './common/filtros/prisma-exception.filter.js';
+import { LoggingInterceptor } from './common/interceptores/logging.interceptor.js';
 
 /**
  * Todo lo que se le hace a la aplicacion antes de escuchar. Vive aqui y
@@ -46,6 +47,8 @@ export function configurarApp(app: NestExpressApplication) {
   );
 
   app.useGlobalFilters(new PrismaExceptionFilter());
+
+  app.useGlobalInterceptors(new LoggingInterceptor());
 
   return app;
 }

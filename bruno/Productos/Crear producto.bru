@@ -1,0 +1,26 @@
+meta {
+  name: Crear producto
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/productos
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "codigo": "IN-0001",
+    "nombre": "Rodamiento 6204",
+    "descripcion": "Rodamiento rigido de bolas, 20x47x14 mm",
+    "precio": 12.5,
+    "stockMinimo": 5,
+    "categoriaId": {{categoriaId}}
+  }
+}

@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      # npm ci instala exactamente lo del package-lock, no lo mas nuevo:
+      # asi el CI prueba las mismas versiones que la maquina de desarrollo.
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm run build
+
+      - run: npm test
+
+      # Las e2e usan un doble en memoria de PrismaService, asi que no
+      # necesitan una base ni credenciales en el CI.
+      - run: npm run test:e2e
