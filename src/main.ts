@@ -1,53 +1,18 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import compression from 'compression';
 import { AppModule } from './app.module.js';
-import { PrismaExceptionFilter } from './common/filtros/prisma-exception.filter.js';
+import { configurarApp } from './configurar-app.js';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  app.enableShutdownHooks();
 
-  // Render pone un proxy delante. Sin esto, el limite de peticiones veria
-  // la IP del proxy para todo el mundo y bloquearia a todos a la vez.
-  app.set('trust proxy', 1);
+  configurarApp(app);
 
-  // Las mismas cabeceras que helmet 8: CSP, nosniff, sin X-Powered-By.
-  app.useSecurityHeaders();
-
-  // La API se consume con Bearer token, no con cookies, asi que CSRF
-  // apenas aplica; se deja activo igual por las rutas que usan formulario.
+  // La proteccion CSRF se queda fuera de configurarApp: en las pruebas
+  // e2e obligaria a pedir un token en cada peticion sin aportar nada,
+  // porque alli no hay navegador ni cookies.
   app.enableCsrfProtection();
-
-  app.use(compression());
-
-  // Solo los origenes declarados. Un "*" dejaria que cualquier pagina
-  // hablara con la API desde el navegador de un usuario con sesion.
-  const origenes = (process.env.CORS_ORIGIN ?? '')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
-
-  app.enableCors({
-    origin: origenes.length > 0 ? origenes : false,
-    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-    credentials: false,
-  });
-
-  // whitelist descarta lo que el DTO no declara y forbidNonWhitelisted
-  // devuelve 400 si llega algo de mas, en lugar de ignorarlo en silencio.
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
-
-  app.useGlobalFilters(new PrismaExceptionFilter());
 
   const config = new DocumentBuilder()
     .setTitle('API de Gestion de Inventarios')
