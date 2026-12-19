@@ -1,0 +1,20 @@
+meta {
+  name: Listar movimientos
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/movimientos?productoId={{productoId}}&tipo=SALIDA
+  body: none
+  auth: bearer
+}
+
+params:query {
+  productoId: {{productoId}}
+  tipo: SALIDA
+}
+
+auth:bearer {
+  token: {{token}}
+}

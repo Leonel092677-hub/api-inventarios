@@ -1,0 +1,24 @@
+meta {
+  name: Salida
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/movimientos
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "productoId": {{productoId}},
+    "tipo": "SALIDA",
+    "cantidad": 5,
+    "motivo": "Despacho a taller"
+  }
+}

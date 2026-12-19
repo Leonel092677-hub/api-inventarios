@@ -1,0 +1,19 @@
+meta {
+  name: Productos bajo minimo
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/productos?bajoStock=true
+  body: none
+  auth: bearer
+}
+
+params:query {
+  bajoStock: true
+}
+
+auth:bearer {
+  token: {{token}}
+}

@@ -1,0 +1,24 @@
+meta {
+  name: Salida sin stock (409)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/movimientos
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "productoId": {{productoId}},
+    "tipo": "SALIDA",
+    "cantidad": 100000,
+    "motivo": "Comprueba que el stock no queda negativo"
+  }
+}

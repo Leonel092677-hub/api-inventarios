@@ -25,9 +25,18 @@ async function bootstrap() {
     .addBearerAuth()
     .build();
 
-  SwaggerModule.setup('docs', app, () =>
-    SwaggerModule.createDocument(app, config),
-  );
+  // La documentacion solo se publica fuera de produccion. En el servidor
+  // expondria la forma completa de la API a cualquiera que la pida, asi que
+  // se abre unicamente poniendo SWAGGER_ENABLED en true de forma deliberada.
+  const docsVisibles =
+    process.env["NODE_ENV"] !== "production" ||
+    process.env["SWAGGER_ENABLED"] === "true";
+
+  if (docsVisibles) {
+    SwaggerModule.setup("docs", app, () =>
+      SwaggerModule.createDocument(app, config),
+    );
+  }
 
   await app.listen(process.env.PORT ?? 3000);
 }
