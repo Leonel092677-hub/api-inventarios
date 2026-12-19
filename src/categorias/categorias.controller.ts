@@ -9,6 +9,9 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { Roles } from '../auth/decoradores/roles.decorator.js';
+import { RolUsuario } from '../generated/prisma/client.js';
 import {
   ApiConflictResponse,
   ApiNotFoundResponse,
@@ -20,12 +23,16 @@ import { CreateCategoriaDto } from './dto/create-categoria.dto.js';
 import { UpdateCategoriaDto } from './dto/update-categoria.dto.js';
 import { QueryCategoriaDto } from './dto/query-categoria.dto.js';
 
+// Leer lo puede hacer cualquier usuario con sesion; crear, cambiar y
+// borrar el catalogo, solo un ADMIN.
+@ApiBearerAuth()
 @ApiTags('Categorias')
 @Controller('categorias')
 export class CategoriasController {
   constructor(private readonly categoriasService: CategoriasService) {}
 
   @Post()
+  @Roles(RolUsuario.ADMIN)
   @ApiOperation({ summary: 'Crea una categoria' })
   @ApiConflictResponse({ description: 'Ya existe una categoria con ese nombre' })
   create(@Body() dto: CreateCategoriaDto) {
@@ -47,6 +54,7 @@ export class CategoriasController {
   }
 
   @Patch(':id')
+  @Roles(RolUsuario.ADMIN)
   @ApiOperation({ summary: 'Actualiza una categoria' })
   @ApiNotFoundResponse({ description: 'La categoria no existe' })
   update(
@@ -57,6 +65,7 @@ export class CategoriasController {
   }
 
   @Delete(':id')
+  @Roles(RolUsuario.ADMIN)
   @ApiOperation({ summary: 'Elimina una categoria sin productos' })
   @ApiConflictResponse({ description: 'La categoria tiene productos' })
   remove(@Param('id', ParseIntPipe) id: number) {
