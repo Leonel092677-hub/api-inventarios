@@ -8,7 +8,11 @@ services:
     region: oregon
     # migrate deploy aplica las migraciones pendientes antes de compilar:
     # un merge a main deja la base al dia sin entrar a ejecutar nada a mano.
-    buildCommand: npm ci && npx prisma migrate deploy && npm run build
+    #
+    # --include=dev: con NODE_ENV=production npm se salta las dependencias de
+    # desarrollo, y el CLI de Prisma y el de Nest viven ahi. Sin ellas la
+    # compilacion se cae en prisma generate.
+    buildCommand: npm ci --include=dev && npx prisma migrate deploy && npm run build
     startCommand: npm run start:prod
     healthCheckPath: /health
     # Un merge a main dispara el despliegue.
@@ -27,3 +31,7 @@ services:
         value: 1h
       - key: CORS_ORIGIN
         sync: false
+      # Cierra /docs en el servidor. En local no se define y la
+      # documentacion se levanta sola.
+      - key: NODE_ENV
+        value: production

@@ -6,9 +6,20 @@ curso de Frameworks del Instituto Superior Tecnológico Almirante Illingworth
 (AITEC), y es la API que consume la app móvil de inventarios del curso de
 Aplicaciones Móviles.
 
-- Documentación interactiva: `/docs`
-- Comprobación de salud: `/health`
-- **URL en Render:** _(pendiente de desplegar: ver «Despliegue»)_
+| | |
+|---|---|
+| **URL** | https://api-inventarios-nnmo.onrender.com |
+| **Estado del servicio** | https://api-inventarios-nnmo.onrender.com/health |
+| **App que la consume** | https://github.com/Leonel092677-hub/inventarios_app |
+
+La documentación interactiva está en `/docs`, pero **solo fuera de
+producción**: en el servidor sería un mapa completo de la API para
+cualquiera que lo pidiera, así que allí responde `404`. En local se levanta
+sola.
+
+> Plan gratuito de Render: tras un rato sin uso el servicio se apaga y la
+> primera petición puede tardar cerca de un minuto. La segunda responde
+> normal.
 
 ## Equipo
 
@@ -252,9 +263,16 @@ no sustituir ese proveedor y apuntar `DATABASE_URL` a una base de pruebas.
 `render.yaml` describe el servicio, así que se puede volver a crear igual sin
 tocar el panel:
 
-- **Build:** `npm ci && npx prisma migrate deploy && npm run build`. El
-  `migrate deploy` aplica las migraciones pendientes antes de compilar, así
-  que un merge a `main` deja la base al día sin ejecutar nada a mano.
+- **Build:** `npm ci --include=dev && npx prisma migrate deploy && npm run build`.
+  El `migrate deploy` aplica las migraciones pendientes antes de compilar,
+  así que un merge a `main` deja la base al día sin ejecutar nada a mano.
+  El `--include=dev` hace falta porque con `NODE_ENV=production` npm se
+  salta las dependencias de desarrollo, y tanto el CLI de Prisma como el de
+  Nest viven ahí: sin ellas la compilación se cae.
+- **Migraciones por la conexión directa:** `migrate` usa `DIRECT_URL`, no
+  `DATABASE_URL`. El pooler en modo transacción (puerto 6543) no mantiene el
+  bloqueo de sesión que las migraciones necesitan y el despliegue se queda
+  colgado sin dar ningún error.
 - **Start:** `npm run start:prod`
 - **Health check:** `/health`
 - **Auto deploy:** activo. Un merge a `main` dispara el despliegue.
@@ -268,9 +286,10 @@ algo va lento.
 > En el plan gratuito de Render la primera petición después de un rato de
 > inactividad tarda cerca de un minuto, porque el servicio estaba dormido.
 
-**Estado:** el servicio todavía no está creado. Falta el proyecto de Supabase
-y la cuenta de Render; cuando existan, se cargan las variables en el panel y
-se añade aquí la URL.
+Variables que el servicio necesita en el panel: `DATABASE_URL`, `DIRECT_URL`,
+`JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `NODE_VERSION` y `NODE_ENV`.
+Ninguna está en el repositorio. `NODE_ENV=production` es la que cierra
+`/docs`; `SWAGGER_ENABLED=true` la vuelve a abrir si hiciera falta un rato.
 
 ## Integración con Aplicaciones Móviles
 
@@ -291,5 +310,7 @@ Una rama y un Pull Request por tarea:
 | `tarea-05-movimientos` | Tabla transaccional |
 | `tarea-06-auth` | JWT, hash, guards globales y roles |
 | `tarea-07-seguridad` | Cabeceras, CORS, throttling, RLS |
-| `tarea-08-config-pruebas` | Validación de entorno y 38 pruebas |
+| `tarea-08-config-pruebas` | Validación de entorno y las pruebas |
 | `tarea-09-deploy` | Render, CI, logs y colección Bruno |
+| `fix-migraciones-pooler` | Migraciones por la conexión directa |
+| `readme-despliegue` | URL del servicio y notas del despliegue |
