@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { HealthController } from './health/health.controller.js';
 
 @Module({
-  imports: [],
-  controllers: [],
+  imports: [ConfigModule.forRoot({ isGlobal: true })],
+  controllers: [HealthController],
   providers: [],
 })
 export class AppModule {}
