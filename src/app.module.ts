@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { AuthModule } from './auth/auth.module.js';
@@ -13,6 +14,9 @@ import { RolesGuard } from './auth/guards/roles.guard.js';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    // 100 peticiones por minuto por IP. El login tiene su propio limite,
+    // mas estricto, declarado en su controlador.
+    ThrottlerModule.forRoot([{ name: 'general', ttl: 60_000, limit: 100 }]),
     PrismaModule,
     AuthModule,
     CategoriasModule,
@@ -21,8 +25,9 @@ import { RolesGuard } from './auth/guards/roles.guard.js';
   ],
   controllers: [HealthController],
   providers: [
-    // El orden importa: primero se averigua quien eres (JwtAuthGuard) y
-    // despues si tu rol alcanza (RolesGuard).
+    // El orden importa: primero se frena el exceso de peticiones, luego
+    // se averigua quien eres (JwtAuthGuard) y despues si tu rol alcanza.
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],
