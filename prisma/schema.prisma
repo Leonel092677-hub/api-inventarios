@@ -1,0 +1,10 @@
+// Esquema del inventario. El cliente se genera dentro de src/ para que los
+// servicios lo importen como cualquier otro modulo del proyecto.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

@@ -1,38 +1,37 @@
 # api-inventarios
 
-API RESTful para la gestion de un inventario de bodega, construida con NestJS,
-Prisma y PostgreSQL. Expone maestras de categorias y productos, movimientos de
-inventario transaccionales y acceso por roles.
+API RESTful de gestion de inventarios construida con **NestJS**, **Prisma** y
+**PostgreSQL (Supabase)**. Es el proyecto del examen final del curso de
+Frameworks del Instituto Superior Tecnologico Almirante Illingworth (AITEC) y
+es la API que consume la app movil de inventarios del curso de Aplicaciones
+Moviles.
 
-Es la API que consume la aplicacion movil de inventarios.
+## Equipo
 
-## Requisitos
+| Integrante | GitHub |
+|---|---|
+| Leonel Alejandro Zambrano Uriña | @Leonel092677-hub |
+| Edwin Ismael Garcia Garcia | @Ismael-AITEC |
+| Nallely Johanna Zurita Mosquera | @Nallely-AITEC |
 
-- Node.js (la version fijada en `.node-version`)
-- Una base PostgreSQL accesible
-- npm
-
-## Como levantarlo en local
+## Como ejecutarlo
 
 ```bash
-npm ci
-cp .env.example .env    # y completar los valores
+npm install
+cp .env.example .env     # y completa DATABASE_URL y DIRECT_URL
+npx prisma migrate deploy
 npm run start:dev
 ```
 
-La API queda en `http://localhost:3000`.
+La API queda en `http://localhost:3000`. La documentacion interactiva, en
+`http://localhost:3000/docs`.
 
-## Variables de entorno
+## Endpoints
 
-Se declaran en `.env.example`. El archivo `.env` con los valores reales nunca
-se sube al repositorio.
+| Metodo | Ruta | Que hace |
+|---|---|---|
+| GET | `/health` | Comprueba que la API responde |
 
-## Scripts
+## Estado del proyecto
 
-| Comando | Que hace |
-|---|---|
-| `npm run start:dev` | Levanta la API con recarga automatica |
-| `npm run build` | Compila a `dist/` |
-| `npm run lint` | Analiza el codigo |
-| `npm test` | Pruebas unitarias |
-| `npm run test:e2e` | Pruebas de extremo a extremo |
+Se construye tarea por tarea, una rama y un Pull Request por cada una.
