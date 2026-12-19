@@ -8,3 +8,34 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// Maestra: agrupa los productos del inventario.
+model Categoria {
+  id          Int        @id @default(autoincrement())
+  nombre      String     @unique
+  descripcion String?
+  productos   Producto[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+// Maestra: lo que se guarda en bodega. El stock no se escribe a mano desde
+// la API, solo lo mueven los movimientos de inventario.
+model Producto {
+  id          Int       @id @default(autoincrement())
+  codigo      String    @unique
+  nombre      String
+  descripcion String?
+  // Decimal para dinero: nunca Float, que redondea mal los centavos.
+  precio      Decimal   @default(0) @db.Decimal(10, 2)
+  stock       Int       @default(0)
+  stockMinimo Int       @default(0)
+  activo      Boolean   @default(true)
+  categoriaId Int
+  categoria   Categoria @relation(fields: [categoriaId], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Las consultas filtran por categoria con frecuencia.
+  @@index([categoriaId])
+}
