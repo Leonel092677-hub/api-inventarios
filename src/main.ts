@@ -7,12 +7,10 @@ import { configurarApp } from './configurar-app.js';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
+  // Incluye la proteccion de origen cruzado, con los origenes de CORS
+  // declarados como de confianza. Vive ahi y no aqui para que las pruebas
+  // e2e levanten la misma configuracion que corre en el servidor.
   configurarApp(app);
-
-  // La proteccion CSRF se queda fuera de configurarApp: en las pruebas
-  // e2e obligaria a pedir un token en cada peticion sin aportar nada,
-  // porque alli no hay navegador ni cookies.
-  app.enableCsrfProtection();
 
   const config = new DocumentBuilder()
     .setTitle('API de Gestion de Inventarios')
