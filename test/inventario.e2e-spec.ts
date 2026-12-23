@@ -240,3 +240,36 @@ describe('Movimientos', () => {
     expect(body.data.every((m: { tipo: string }) => m.tipo === 'SALIDA')).toBe(true);
   });
 });
+
+// CORS decide si el navegador puede leer la respuesta; esta proteccion decide
+// si la peticion llega siquiera al controlador. Son dos cosas distintas y la
+// segunda no hereda la lista de la primera, asi que conviene fijarla aqui.
+describe('Origen cruzado', () => {
+  const comoNavegador = (origen: string) => ({
+    Origin: origen,
+    'Sec-Fetch-Site': 'cross-site',
+  });
+
+  it('acepta un POST del origen declarado en CORS_ORIGIN', async () => {
+    await request(app.getHttpServer())
+      .post('/auth/login')
+      .set(comoNavegador('http://localhost:8080'))
+      .send({ email: 'admin@aitec.edu.ec', password: 'clave-de-prueba-larga' })
+      .expect(200);
+  });
+
+  it('rechaza con 403 un POST de un origen que no esta declarado', async () => {
+    await request(app.getHttpServer())
+      .post('/auth/login')
+      .set(comoNavegador('http://sitio-ajeno.example'))
+      .send({ email: 'admin@aitec.edu.ec', password: 'clave-de-prueba-larga' })
+      .expect(403);
+  });
+
+  it('un GET de cualquier origen pasa: no cambia estado', async () => {
+    await request(app.getHttpServer())
+      .get('/health')
+      .set(comoNavegador('http://sitio-ajeno.example'))
+      .expect(200);
+  });
+});

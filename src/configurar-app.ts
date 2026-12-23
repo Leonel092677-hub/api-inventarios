@@ -36,6 +36,12 @@ export function configurarApp(app: NestExpressApplication) {
     credentials: false,
   });
 
+  // CORS y esta proteccion son dos barreras distintas. NestJS 12 bloquea
+  // por defecto todo POST, PATCH y DELETE que llegue de otro origen, y los
+  // origenes que permite CORS no quedan exentos: hay que declararlos aqui
+  // tambien. Sin esta linea la app web recibe 403 aunque el CORS este bien.
+  app.enableCsrfProtection({ trustedOrigins: origenes });
+
   // whitelist descarta lo que el DTO no declara y forbidNonWhitelisted
   // devuelve 400 si llega algo de mas, en lugar de ignorarlo en silencio.
   app.useGlobalPipes(
