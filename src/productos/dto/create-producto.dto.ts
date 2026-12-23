@@ -49,6 +49,22 @@ export class CreateProductoDto {
   @Min(0)
   stockMinimo?: number;
 
+  // La app cuenta en unidades, kilos, galones o pares segun el producto, y
+  // guarda donde esta en bodega. Los dos son opcionales: si no llegan, la
+  // base pone "u" y deja la ubicacion vacia.
+  @ApiPropertyOptional({ example: 'u', description: 'Unidad de medida: u, kg, gl, par' })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(10)
+  unidad?: string;
+
+  @ApiPropertyOptional({ example: 'Pasillo A', description: 'Donde esta guardado' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  ubicacion?: string;
+
   @ApiProperty({ example: 2 })
   @Type(() => Number)
   @IsInt()

@@ -25,6 +25,14 @@ export function crearDoblePrisma() {
     secuencia: { categoria: 0, producto: 0, movimiento: 0, usuario: 0 },
   };
 
+  // Prisma trata una clave con undefined como "no enviada" y deja que
+  // actue el valor por defecto de la columna. Sin esto, el doble la
+  // escribiria como undefined y pisaria ese valor.
+  const sinIndefinidos = (data: any) =>
+    Object.fromEntries(
+      Object.entries(data ?? {}).filter(([, v]) => v !== undefined),
+    );
+
   // Tiene que ser el error real de Prisma: el PrismaExceptionFilter lo
   // reconoce por su clase, no por el nombre.
   const errorPrisma = (code: string) =>
@@ -104,8 +112,13 @@ export function crearDoblePrisma() {
           descripcion: null,
           stock: 0,
           stockMinimo: 0,
+          // Los mismos valores por defecto que pone la base.
+          unidad: 'u',
+          ubicacion: null,
           activo: true,
-          ...data,
+          // Prisma ignora las claves con undefined y deja actuar al valor
+          // por defecto de la columna; el doble tiene que hacer lo mismo.
+          ...sinIndefinidos(data),
           createdAt: new Date(),
           updatedAt: new Date(),
         };

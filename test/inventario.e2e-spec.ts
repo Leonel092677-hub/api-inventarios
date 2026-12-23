@@ -273,3 +273,58 @@ describe('Origen cruzado', () => {
       .expect(200);
   });
 });
+
+// El contrato con la aplicacion movil no lo cubre ninguna prueba de los dos
+// lados por separado: Flutter prueba contra un repositorio en memoria que
+// acepta cualquier cosa, y aqui se prueba el DTO que si existe. Estas tres
+// fijan el cuerpo exacto que manda la app.
+describe('Contrato con la aplicacion movil', () => {
+  it('acepta el cuerpo tal como lo envia la app, con unidad y ubicacion', async () => {
+    const { body } = await request(app.getHttpServer())
+      .post('/productos')
+      .set(comoAdmin())
+      .send({
+        codigo: 'APP-0001',
+        nombre: 'Producto creado desde la app',
+        precio: 9.9,
+        stockMinimo: 2,
+        unidad: 'kg',
+        ubicacion: 'Pasillo D',
+        descripcion: 'Los mismos campos que arma repositorio_api.dart',
+        categoriaId: 1,
+      })
+      .expect(201);
+
+    expect(body).toMatchObject({ unidad: 'kg', ubicacion: 'Pasillo D' });
+  });
+
+  it('sin esos campos quedan la unidad por defecto y la ubicacion vacia', async () => {
+    const { body } = await request(app.getHttpServer())
+      .post('/productos')
+      .set(comoAdmin())
+      .send({
+        codigo: 'APP-0002',
+        nombre: 'Producto sin unidad declarada',
+        precio: 1.25,
+        categoriaId: 1,
+      })
+      .expect(201);
+
+    expect(body.unidad).toBe('u');
+    expect(body.ubicacion).toBeNull();
+  });
+
+  it('un campo que el DTO no declara sigue respondiendo 400', async () => {
+    await request(app.getHttpServer())
+      .post('/productos')
+      .set(comoAdmin())
+      .send({
+        codigo: 'APP-0003',
+        nombre: 'Intento de fijar el stock a mano',
+        precio: 1,
+        categoriaId: 1,
+        stock: 999,
+      })
+      .expect(400);
+  });
+});
