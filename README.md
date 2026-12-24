@@ -362,9 +362,29 @@ tocar el panel:
   colgado sin dar ningún error.
 - **Start:** `npm run start:prod`
 - **Health check:** `/health`
-- **Auto deploy:** activo. Un merge a `main` dispara el despliegue.
+- **Despliegue:** lo lanza el CI cuando las pruebas pasan (ver abajo).
 - **Variables:** solo en el panel de Render (`sync: false`), nunca en el
   repositorio.
+
+### Quién dispara el despliegue
+
+Lo dispara **el CI, y solo si las pruebas pasaron**. El job `desplegar` de
+`.github/workflows/ci.yml` corre después de `verificar`, únicamente en
+`push` a `main`, y llama al *deploy hook* del servicio con la URL guardada
+en el secreto `RENDER_DEPLOY_HOOK`.
+
+El motivo es doble. El práctico: el repositorio se borró y se volvió a crear
+a mitad del proyecto, y desde entonces el aviso de GitHub a Render no llega
+—el blueprint nunca ha sincronizado y ningún merge generaba despliegue—, así
+que había que lanzarlo a mano desde el panel.
+
+El bueno: el automático de Render despliega **cualquier** commit que entre en
+`main`, aunque rompa las pruebas. Pasando por el CI, un `main` roto no llega
+a producción.
+
+El único dato sensible es la URL del hook, que lleva una clave dentro. Vive
+en los secretos del repositorio en GitHub y el workflow nunca la imprime:
+solo muestra el código de respuesta.
 
 El `LoggingInterceptor` deja una línea por petición con el método, la ruta, el
 código y los milisegundos: en Render los logs son lo único que se ve cuando
