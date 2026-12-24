@@ -10,12 +10,16 @@ Aplicaciones Móviles.
 |---|---|
 | **URL** | https://api-inventarios-nnmo.onrender.com |
 | **Estado del servicio** | https://api-inventarios-nnmo.onrender.com/health |
+| **Documentación interactiva** | https://api-inventarios-nnmo.onrender.com/docs |
 | **App que la consume** | https://github.com/Leonel092677-hub/inventarios_app |
 
-La documentación interactiva está en `/docs`, pero **solo fuera de
-producción**: en el servidor sería un mapa completo de la API para
-cualquiera que lo pidiera, así que allí responde `404`. En local se levanta
-sola.
+La documentación de Swagger se publica en `/docs`. En local se levanta sola;
+en el servidor el código la cierra por omisión, porque sería un mapa completo
+de la API para cualquiera que lo pidiera, y se abre a propósito con
+`SWAGGER_ENABLED=true`. Está abierta para que se pueda revisar la API sin
+clonar el repositorio. Ver la forma de un endpoint no da acceso a él: todas
+las rutas salvo `/health`, `/auth/registro` y `/auth/login` siguen pidiendo
+token, y las de escritura siguen pidiendo rol.
 
 > Plan gratuito de Render: tras un rato sin uso el servicio se apaga y la
 > primera petición puede tardar cerca de un minuto. La segunda responde
@@ -48,7 +52,7 @@ cuál es el problema.
 | `npm run build` | Compila a `dist/` |
 | `npm run lint` | Pasa oxlint con comprobación de tipos |
 | `npm test` | 19 pruebas unitarias |
-| `npm run test:e2e` | 19 pruebas sobre la pila HTTP completa |
+| `npm run test:e2e` | 25 pruebas sobre la pila HTTP completa |
 
 ## Modelo de datos
 
@@ -242,7 +246,7 @@ para que el `meta` no quede desfasado.
 
 ```bash
 npm test          # 19 unitarias
-npm run test:e2e  # 19 e2e
+npm run test:e2e  # 25 e2e
 ```
 
 Las unitarias comprueban reglas, no que algo esté definido: que una salida
@@ -287,9 +291,12 @@ algo va lento.
 > inactividad tarda cerca de un minuto, porque el servicio estaba dormido.
 
 Variables que el servicio necesita en el panel: `DATABASE_URL`, `DIRECT_URL`,
-`JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `NODE_VERSION` y `NODE_ENV`.
-Ninguna está en el repositorio. `NODE_ENV=production` es la que cierra
-`/docs`; `SWAGGER_ENABLED=true` la vuelve a abrir si hiciera falta un rato.
+`JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `NODE_VERSION`, `NODE_ENV` y
+`SWAGGER_ENABLED`. Las tres primeras son secretas y por eso en `render.yaml`
+van con `sync: false`: el archivo dice que existen, nunca cuánto valen. Las
+demás sí llevan su valor en `render.yaml`, así que el servicio se puede volver
+a crear desde cero sin tocar el panel. `NODE_ENV=production` cierra `/docs` y
+`SWAGGER_ENABLED=true` la vuelve a abrir.
 
 ## Integración con Aplicaciones Móviles
 
