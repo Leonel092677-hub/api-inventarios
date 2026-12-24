@@ -30,3 +30,41 @@ jobs:
       # Las e2e usan un doble en memoria de PrismaService, asi que no
       # necesitan una base ni credenciales en el CI.
       - run: npm run test:e2e
+
+  # Desde que el repositorio se volvio a crear, el aviso de GitHub a
+  # Render no llega: los merges no disparaban ningun despliegue y habia
+  # que lanzarlo a mano desde el panel. Esto lo dispara el CI con el
+  # deploy hook del servicio.
+  #
+  # Tiene una ventaja sobre el automatico de Render: alli cualquier
+  # commit en main despliega, aunque rompa las pruebas. Aqui el despliegue
+  # depende de que "verificar" haya pasado.
+  desplegar:
+    needs: verificar
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # No necesita leer ni escribir nada del repositorio.
+    permissions: {}
+
+    steps:
+      - name: Avisar a Render
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "Falta el secreto RENDER_DEPLOY_HOOK."
+            echo "Se crea en Settings > Secrets and variables > Actions,"
+            echo "con la URL de Deploy Hook del servicio en Render."
+            exit 1
+          fi
+
+          # Solo se imprime el codigo: la URL lleva la clave dentro.
+          codigo=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$HOOK")
+          echo "Render respondio $codigo"
+
+          if [ "$codigo" != "200" ]; then
+            echo "Render no acepto la peticion."
+            exit 1
+          fi
+
+          echo "Despliegue lanzado."

@@ -15,7 +15,9 @@ services:
     buildCommand: npm ci --include=dev && npx prisma migrate deploy && npm run build
     startCommand: npm run start:prod
     healthCheckPath: /health
-    # Un merge a main dispara el despliegue.
+    # Queda en true por si el aviso de GitHub vuelve a funcionar, pero
+    # hoy no llega: quien dispara el despliegue es el job "desplegar" del
+    # CI, con el deploy hook, y solo cuando las pruebas pasan.
     autoDeploy: true
     envVars:
       - key: NODE_VERSION
