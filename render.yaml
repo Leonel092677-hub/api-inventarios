@@ -38,3 +38,12 @@ services:
       # que la URL de Render responda en /health y en /docs.
       - key: SWAGGER_ENABLED
         value: "true"
+      # La cuenta del administrador que la API crea al arrancar si no
+      # existe. Los valores se ponen en el panel: aqui solo consta que
+      # hacen falta. Sin ellas la API arranca igual y no crea nada.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NOMBRE
+        value: Administrador del sistema
