@@ -172,36 +172,58 @@ averigua por qué: producto inexistente → `404`; stock insuficiente → `409`.
 
 ### Experimento de rollback
 
-_(Pendiente: necesita una base PostgreSQL real. Instrucciones para repetirlo.)_
+Hecho el 24 de diciembre de 2026 contra la base real, PostgreSQL 17.12 en
+Supabase, con un producto de laboratorio creado para esto y borrado al
+terminar.
 
 En `movimientos.service.ts`, después de `tx.movimiento.create(...)` y antes de
-terminar la transacción, se añade temporalmente `throw new Error('boom');`. Se
-lanza una `ENTRADA` y se comprueba que la API responde `500`, que el stock del
-producto **no cambió** y que el movimiento **no se guardó**. Luego se quita el
-`throw`.
+cerrar la transacción, se añadió temporalmente `throw new Error('boom')`. Con
+el servidor local apuntando a esa base se lanzó una `ENTRADA` de 7 unidades
+sobre un producto con 10 en stock y ningún movimiento.
 
 | Qué se midió | Resultado |
 |---|---|
-| Respuesta de la API | _pendiente_ |
-| Stock antes / después | _pendiente_ |
-| Movimientos antes / después | _pendiente_ |
+| Respuesta de la API | `500` · `{"statusCode":500,"message":"Internal server error"}` |
+| En el log del servidor | `POST /movimientos 500 758ms` y `ERROR [ExceptionsHandler] Error: boom` |
+| Stock antes / después | `10` / `10` |
+| Movimientos antes / después | `0` / `0` |
+
+Cuando saltó el error, el `increment` del stock ya se había ejecutado y la
+fila del movimiento ya existía. Postgres deshizo las dos. Si el cambio de
+stock viviera fuera de `$transaction`, el producto habría quedado con 17
+unidades que ningún movimiento explica. Después se quitó el `throw` y se
+volvió a compilar; el código del repositorio es el de siempre.
 
 ### Prueba de concurrencia
 
-_(Pendiente: necesita una base PostgreSQL real.)_
+Con el mismo producto en stock 10 se enviaron a la vez seis salidas de 5
+unidades, las seis en un solo `Promise.all` para que salieran juntas:
 
-Con un producto en stock 10 se envían a la vez seis salidas de 5 unidades:
+```js
+const cuerpo = JSON.stringify({ productoId: 50, tipo: 'SALIDA', cantidad: 5 });
+const enviar = () => fetch('http://localhost:3000/movimientos', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+  body: cuerpo,
+}).then((r) => r.status);
 
-```bash
-node -e "const b=JSON.stringify({productoId:1,tipo:'SALIDA',cantidad:5});Promise.all(Array.from({length:6},()=>fetch('http://localhost:3000/movimientos',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+process.env.TOKEN},body:b}).then(r=>r.status))).then(s=>console.log(s.sort().join(', ')))"
+console.log((await Promise.all(Array.from({ length: 6 }, enviar))).sort().join(', '));
 ```
-
-Lo esperado es `201, 201, 409, 409, 409, 409`: solo dos caben en el stock.
 
 | Qué se midió | Resultado |
 |---|---|
-| Códigos devueltos | _pendiente_ |
-| Stock final | _pendiente_ |
+| Códigos devueltos | `201, 201, 409, 409, 409, 409` |
+| Mensaje de los cuatro rechazos | `Stock insuficiente: quedan 0 unidades` |
+| Stock final | `0` · nunca negativo |
+| Movimientos guardados | `2` |
+| Duración de las seis | 2.137 ms |
+
+Solo dos salidas caben en 10 unidades y solo dos pasaron. Las otras cuatro
+encontraron la condición `stock >= 5` ya incumplida dentro del propio
+`updateMany`, así que `count` llegó en `0` y el servicio respondió `409` sin
+tocar nada. Si el servicio leyera el stock y después escribiera, las seis
+habrían leído 10, las seis habrían pasado y el producto habría terminado en
+`-20`.
 
 ## Seguridad
 
@@ -232,15 +254,53 @@ que lo que viniera de fuera viajaría como valor y no como código.
 
 ### Consultas: N+1 e índices
 
-_(Mediciones pendientes de una base real.)_ El listado de productos trae la
-categoría con `include` en una sola consulta en lugar de pedirla producto por
-producto, y la lista y el `count` se piden juntos dentro de `$transaction`
-para que el `meta` no quede desfasado.
+Medido el 24 de diciembre de 2026 contra la misma base. Las consultas se
+contaron en el driver, envolviendo `pg.Client.prototype.query`: ahí pasa todo
+el SQL que Prisma manda, venga de donde venga.
 
 | Qué se midió | Resultado |
 |---|---|
-| `GET /productos?limit=10` — consultas lanzadas | _pendiente_ |
-| Mismo listado con y sin `@@index([categoriaId])` | _pendiente_ |
+| `GET /productos?limit=10` — consultas lanzadas | **3**, con los 6 productos de la base |
+| La misma lista pidiendo la categoría producto por producto | **8**, o sea `2 + N` |
+| Mismo listado con y sin índice, con 6 productos | `Seq Scan` las dos veces: 0,042 ms frente a 0,043 ms |
+| Mismo listado con y sin índice, con 100.007 productos | `Index Scan` 0,042 ms frente a `Seq Scan` 12,280 ms: **292 veces** |
+
+Las tres consultas del listado son siempre las mismas, se pidan 10 productos
+o 100: una por la página de productos, una por las categorías de esa página
+con `IN (...)`, y el `count` del `meta`.
+
+```sql
+SELECT "Producto"."id", "Producto"."codigo", ... FROM "public"."Producto" ...
+SELECT "Categoria"."id", "Categoria"."nombre" FROM "public"."Categoria" WHERE "Categoria"."id" IN ($1,$2,$3,$4,$5,$6)
+SELECT COUNT(*) AS "_count$_all" FROM (SELECT "Producto"."id" FROM "public"."Producto" WHERE 1=1 OFFSET $1) AS "sub"
+```
+
+Sin el `include`, la segunda se convierte en una consulta por producto: con 6
+productos son 8 viajes en lugar de 3, y con 100 serían 102. Eso es el N+1.
+
+Para el índice se insertaron 100.000 productos de relleno en una categoría de
+laboratorio y se midió la consulta de una categoría que solo tiene 2. El plan
+se forzó con `SET LOCAL enable_indexscan`, `enable_bitmapscan` y
+`enable_indexonlyscan` en `off`, que es lo que haría Postgres si el índice no
+existiera, sin tocar el esquema. El relleno se borró al terminar.
+
+```
+CON índice:  Index Scan using "Producto_categoriaId_idx"   3 páginas leídas
+SIN índice:  Seq Scan on "Producto"                    1.429 páginas leídas,
+                                                     100.005 filas descartadas
+```
+
+Con los 6 productos de verdad el planificador ni se molesta en abrir el
+índice: la tabla cabe en unas pocas páginas y recorrerla entera sale más
+barato. El índice no se nota hasta que hay datos; a partir de ahí es la
+diferencia entre leer 3 páginas y leer 1.429.
+
+> Una trampa que costó encontrar: las primeras medidas salieron
+> contradictorias porque se hicieron por el pooler de Supabase en modo
+> transacción (puerto 6543), donde un `SET` se queda pegado a la conexión del
+> servidor y la hereda el siguiente que la use. Las mediciones buenas van por
+> la conexión directa (puerto 5432) y con `SET LOCAL` dentro de una
+> transacción, que muere con ella.
 
 ## Pruebas
 
