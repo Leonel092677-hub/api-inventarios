@@ -1,5 +1,6 @@
 import { plainToInstance } from 'class-transformer';
 import {
+  IsEmail,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -38,6 +39,24 @@ export class VariablesEntorno {
   @IsOptional()
   @IsString()
   PORT?: string;
+
+  // Con que cuenta arranca el administrador. Si faltan, la API
+  // arranca igual y simplemente no crea ninguno.
+  @IsOptional()
+  @IsEmail({}, { message: 'ADMIN_EMAIL debe ser un correo valido.' })
+  ADMIN_EMAIL?: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(12, {
+    message:
+      'ADMIN_PASSWORD debe tener al menos 12 caracteres: es la cuenta con mas permisos.',
+  })
+  ADMIN_PASSWORD?: string;
+
+  @IsOptional()
+  @IsString()
+  ADMIN_NOMBRE?: string;
 }
 
 export function validarEntorno(config: Record<string, unknown>) {

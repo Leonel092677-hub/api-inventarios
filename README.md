@@ -51,7 +51,7 @@ cuál es el problema.
 | `npm run start:dev` | Levanta la API recargando al guardar |
 | `npm run build` | Compila a `dist/` |
 | `npm run lint` | Pasa oxlint con comprobación de tipos |
-| `npm test` | 19 pruebas unitarias |
+| `npm test` | 27 pruebas unitarias |
 | `npm run test:e2e` | 25 pruebas sobre la pila HTTP completa |
 
 ## Modelo de datos
@@ -141,13 +141,36 @@ distingue «la API responde» de «la API llega a la base».
 | Registrar movimientos | sí | sí |
 
 El rol **no viaja en el cuerpo del registro**: el DTO no tiene ese campo, así
-que nadie puede darse de alta como `ADMIN`. El primer `ADMIN` se marca en la
-base. El rol que vale es el que firmó la API dentro del token; si alguien lo
-edita, `verifyAsync` falla y la respuesta es `401`.
+que nadie puede darse de alta como `ADMIN`. El rol que vale es el que firmó
+la API dentro del token; si alguien lo edita, `verifyAsync` falla y la
+respuesta es `401`.
 
 `401` es «no sé quién eres»; `403`, «sé quién eres y tu rol no alcanza».
 
+### El primer administrador
+
+Como el registro público no acepta el campo `rol`, una base recién creada no
+tendría ningún `ADMIN`, y no habría forma de hacer uno sin entrar a la base a
+mano. Por eso la API lo crea al arrancar:
+
+| Al arrancar | Qué hace |
+|---|---|
+| `ADMIN_EMAIL` o `ADMIN_PASSWORD` sin definir | No crea nada, y lo deja escrito en el log |
+| Esa cuenta ya existe | **No la toca**: ni la clave ni el rol |
+| No existe | La crea con rol `ADMIN` y la clave cifrada con bcrypt |
+| La base no responde | Lo registra y la API arranca igual, para que `/health` conteste |
+
+**No hay ninguna clave por defecto en el código.** Si la hubiera, estaría en
+el repositorio y cualquiera que lo abriera podría entrar. `ADMIN_PASSWORD`
+necesita 12 caracteres o más; con una más corta la API no arranca y el
+mensaje dice por qué.
+
+Volver a arrancar la API **nunca** le cambia la clave a una cuenta que ya
+existe, ni promueve a nadie. Si la clave se olvida, se cambia en la base, no
+reiniciando el servicio.
+
 ## La regla transaccional
+
 
 `POST /movimientos` toca dos cosas: guarda el movimiento y mueve el stock del
 producto. Si ocurriera solo una, el inventario mentiría. Las dos van dentro
@@ -305,7 +328,7 @@ diferencia entre leer 3 páginas y leer 1.429.
 ## Pruebas
 
 ```bash
-npm test          # 19 unitarias
+npm test          # 27 unitarias
 npm run test:e2e  # 25 e2e
 ```
 
@@ -351,8 +374,9 @@ algo va lento.
 > inactividad tarda cerca de un minuto, porque el servicio estaba dormido.
 
 Variables que el servicio necesita en el panel: `DATABASE_URL`, `DIRECT_URL`,
-`JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `NODE_VERSION`, `NODE_ENV` y
-`SWAGGER_ENABLED`. Las tres primeras son secretas y por eso en `render.yaml`
+`JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `NODE_VERSION`, `NODE_ENV`,
+`SWAGGER_ENABLED`, `ADMIN_EMAIL` y `ADMIN_PASSWORD`. Las tres primeras y las
+dos ultimas son secretas y por eso en `render.yaml`
 van con `sync: false`: el archivo dice que existen, nunca cuánto valen. Las
 demás sí llevan su valor en `render.yaml`, así que el servicio se puede volver
 a crear desde cero sin tocar el panel. `NODE_ENV=production` cierra `/docs` y
