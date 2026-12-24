@@ -51,7 +51,7 @@ cuál es el problema.
 | `npm run start:dev` | Levanta la API recargando al guardar |
 | `npm run build` | Compila a `dist/` |
 | `npm run lint` | Pasa oxlint con comprobación de tipos |
-| `npm test` | 27 pruebas unitarias |
+| `npm test` | 31 pruebas unitarias |
 | `npm run test:e2e` | 25 pruebas sobre la pila HTTP completa |
 
 ## Modelo de datos
@@ -328,7 +328,7 @@ diferencia entre leer 3 páginas y leer 1.429.
 ## Pruebas
 
 ```bash
-npm test          # 27 unitarias
+npm test          # 31 unitarias
 npm run test:e2e  # 25 e2e
 ```
 

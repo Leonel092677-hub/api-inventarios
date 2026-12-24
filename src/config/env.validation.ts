@@ -60,7 +60,15 @@ export class VariablesEntorno {
 }
 
 export function validarEntorno(config: Record<string, unknown>) {
-  const variables = plainToInstance(VariablesEntorno, config, {
+  // Una casilla en blanco en el panel de Render, o una linea del .env
+  // sin valor, llegan como cadena vacia. Eso es "no la puse", no un
+  // valor: si se validara, ADMIN_PASSWORD="" dejaria el servicio en
+  // bucle de reinicio por una casilla que alguien abrio y no lleno.
+  const puestas = Object.fromEntries(
+    Object.entries(config).filter(([, valor]) => valor !== ''),
+  );
+
+  const variables = plainToInstance(VariablesEntorno, puestas, {
     enableImplicitConversion: true,
   });
 
