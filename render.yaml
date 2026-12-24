@@ -31,7 +31,10 @@ services:
         value: 1h
       - key: CORS_ORIGIN
         sync: false
-      # Cierra /docs en el servidor. En local no se define y la
-      # documentacion se levanta sola.
       - key: NODE_ENV
         value: production
+      # Publica /docs tambien en el servidor. El codigo la cierra en
+      # produccion salvo que esta variable diga true, y el enunciado pide
+      # que la URL de Render responda en /health y en /docs.
+      - key: SWAGGER_ENABLED
+        value: "true"
